@@ -23,8 +23,6 @@ Get the latest build from this repository's **Releases** page.
 - **Windows, macOS or Linux app:** unpack the archive for your system and open `Poker`. Java is included. The builds are unsigned, so your system may warn you before opening them.
 - **Jar:** with Java 17 or newer, run `java -jar Poker.jar`.
 
-Found a bug or have an idea? Open an issue.
-
 ## Requirements
 
 - JDK 17 or newer (JDK 21 is recommended)
