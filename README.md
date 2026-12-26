@@ -1,5 +1,7 @@
 # Poker
 
+![Flop](docs/screenshot-flop.png)
+
 A desktop Texas Hold'em poker game written in Java Swing. Play as the human seat against 1–6 computer opponents (2–7 total seats). The project uses only the Java standard library; no external dependencies or build tool are required.
 
 ## Features
@@ -7,11 +9,21 @@ A desktop Texas Hold'em poker game written in Java Swing. Play as the human seat
 - Texas Hold'em dealing with a shuffled 52-card deck
 - Pre-flop, flop, turn, and river betting rounds
 - Fold, check/call, and raise actions
-- Computer-controlled opponents with basic hand-strength-based decisions
+- Computer opponents that estimate win probability by Monte Carlo simulation (2,000 deals per decision) and compare it with pot odds
+- Cryptographically secure shuffling (`SecureRandom`)
 - Hand ranking from high card through royal flush, including kicker comparisons
 - Showdown evaluation, split pots, odd-chip handling, and side pots for all-in players
 - Chip stacks, player status, community cards, and card/chip artwork
 - A plain-Java test suite for poker hand evaluation and pot distribution
+
+## Download and play
+
+Get the latest build from this repository's **Releases** page.
+
+- **Windows, macOS or Linux app:** unpack the archive for your system and open `Poker`. Java is included. The builds are unsigned, so your system may warn you before opening them.
+- **Jar:** with Java 17 or newer, run `java -jar Poker.jar`.
+
+Found a bug or have an idea? Open an issue.
 
 ## Requirements
 
@@ -89,6 +101,8 @@ Poker-main/
 │   ├── App.java           # Swing interface and game flow
 │   ├── Board.java         # Community cards and current bet
 │   ├── Deck.java          # 52-card deck and shuffle
+│   ├── Equity.java        # Monte Carlo win-probability estimate
+│   ├── Strategy.java      # Computer betting decision
 │   ├── HandEvaluator.java # Hand ranking and tie breakers
 │   ├── Images.java        # Card/chip image resource loading
 │   ├── Player.java        # Player state, cards, and chip actions
@@ -102,5 +116,5 @@ Poker-main/
 ## Notes / limitations
 
 - This is a local, single-device game; it does not include online multiplayer, accounts, persistence, or real-money wagering.
-- Computer opponents use a lightweight heuristic, not a full poker strategy or odds calculator.
+- Computer opponents assume random opposing hands; they do not model betting history or bluff.
 - Game state resets when the application is closed.

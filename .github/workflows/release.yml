@@ -1,0 +1,37 @@
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  build:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: "17"}
+      - name: Build jar and app
+        run: |
+          mkdir -p out dist
+          javac -d out src/*.java
+          cp -r src/cards src/chips out/
+          jar --create --file dist/Poker.jar --main-class App -C out .
+          jpackage --type app-image --name Poker --input dist --main-jar Poker.jar --dest image
+          if [ "$RUNNER_OS" = Windows ]; then
+            7z a "Poker-$RUNNER_OS.zip" ./image/*
+          else
+            tar -czf "Poker-$RUNNER_OS.tar.gz" -C image .
+          fi
+      - name: Publish to GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --generate-notes || true
+          gh release upload "$GITHUB_REF_NAME" Poker-$RUNNER_OS.* dist/Poker.jar --clobber

@@ -1,6 +1,7 @@
 import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 import javax.swing.*;
 
 public class App {
@@ -8,6 +9,7 @@ public class App {
     private static final int MAX_RAISES = 4;
     private static final int MIN_RAISE = Board.ANTE;
 
+    private final Random rng = new Random();
     private int numPlayers;
     private int half;
     private int half2;
@@ -538,62 +540,20 @@ public class App {
         return true;
     }
 
+    // Folds when estimated equity is below the pot odds; raises when well above a fair share.
     private void aiTurn(int seat){
         Player p = playerList.get(seat);
-        List<String> known = new ArrayList<>();
-        known.add(p.getCard(0));
-        known.add(p.getCard(1));
-        known.addAll(board.getCards(visibleBoardCount()));
-        int rank = HandEvaluator.evaluate(known).get(0);
-        int toCall = amountToCall(p);
-        int stack = p.getChips();
-        if(toCall > stack){
-            if(rank >=HandEvaluator.TWO_PAIR){
-                doCall(seat);
-            }
-            else{
-                doFold(seat);
-            }
-            return;
+        int opponents = liveCount() - 1;
+        double equity = Equity.estimate(List.of(p.getCard(0), p.getCard(1)),
+                board.getCards(visibleBoardCount()), opponents, 2000, rng);
+        int toCall = Math.min(amountToCall(p), p.getChips());
+        int room = p.getChips() - toCall;
+        boolean canRaise = raisesThisStreet < MAX_RAISES && !acted[seat] && room > 0;
+        switch (Strategy.decide(equity, toCall, potAmount, opponents, canRaise)){
+            case FOLD -> doFold(seat);
+            case CALL -> doCall(seat);
+            case RAISE -> doRaise(seat, Math.min(Math.max(MIN_RAISE, p.getChips() / 10), room));
         }
-
-        if(rank<=HandEvaluator.ONE_PAIR && toCall > stack / 3){
-            doFold(seat);
-            return;
-        }
-        boolean shouldRaise = false;
-        if(raisesThisStreet < MAX_RAISES && !acted[seat]){
-            double roll = Math.random();
-            if(street==0){
-                shouldRaise = roll < preflopRaiseChance(p);
-            }
-            else if (rank >=HandEvaluator.THREE_OF_A_KIND){
-                shouldRaise = true;
-            }
-            else if (rank == HandEvaluator.TWO_PAIR) {
-                shouldRaise = roll < 0.4;
-            }
-        }
-        int room = stack - toCall;
-        if (shouldRaise && room > 0){
-            int raise = Math.min(Math.max(MIN_RAISE, stack/10), room);
-            doRaise(seat, raise);
-        }
-        else{
-            doCall(seat);
-        }
-    }
-
-    private double preflopRaiseChance(Player p){
-        int r1 = HandEvaluator.rankToIndex(p.getCard(0).substring(0,p.getCard(0).indexOf('-')));
-        int r2 = HandEvaluator.rankToIndex(p.getCard(1).substring(0,p.getCard(1).indexOf('-')));
-        if (r1==r2){
-            return 0.5;
-        }
-        if(r1 >= 8 && r2 >= 8){
-            return 0.3;
-        }
-        return 0.0;
     }
 
     private void awardByFold(){

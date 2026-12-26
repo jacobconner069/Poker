@@ -20,6 +20,8 @@ public class PokerLogicTest {
         bruteForceComparison();
         potSplits();
         potConservation();
+        equity();
+        strategy();
 
         System.out.println();
         System.out.println(passed + " passed, " + failed + " failed");
@@ -295,6 +297,21 @@ public class PokerLogicTest {
     }
 
     // ---------------------------------------------------------------
+
+    private static void equity() {
+        Random rng = new Random(1);
+        double aces = Equity.estimate(List.of("A-S", "A-H"), List.of(), 1, 20000, rng);
+        check("pocket aces win about 85% heads-up", aces > 0.83 && aces < 0.87);
+        double nuts = Equity.estimate(List.of("A-S", "K-S"), List.of("Q-S", "J-S", "10-S"), 3, 500, rng);
+        check("a made royal flush has full equity", nuts == 1.0);
+    }
+
+    private static void strategy() {
+        check("folds below pot odds", Strategy.decide(0.20, 10, 30, 1, true) == Strategy.Action.FOLD);
+        check("calls at pot odds", Strategy.decide(0.25, 10, 30, 1, true) == Strategy.Action.CALL);
+        check("never folds a free check", Strategy.decide(0.0, 0, 30, 3, false) == Strategy.Action.CALL);
+        check("raises a strong hand", Strategy.decide(0.9, 0, 30, 1, true) == Strategy.Action.RAISE);
+    }
 
     private static void check(String name, boolean condition) {
         if (condition) {

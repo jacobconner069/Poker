@@ -1,9 +1,12 @@
+import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
 public class Deck {
     
+    // Cryptographically strong source, so deals cannot be predicted from earlier ones.
+    private static final SecureRandom RNG = new SecureRandom();
     private final List<String> cards = new ArrayList<>();
 
     public Deck(){
@@ -23,7 +26,7 @@ public class Deck {
     }
 
     public final void shuffle(){
-        Collections.shuffle(cards);
+        Collections.shuffle(cards, RNG);
     }
 
     public int size(){
